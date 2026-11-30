@@ -64,6 +64,7 @@ class Piece: # base class for all chess pieces
         return attack_pos_list
 
     def gen_move_attack_list(self): # base method to create the attack spaces for each avail pos the piece can move to 
+        self.move_attack_list = [] # the attack spaces for each avail pos the piece can move to
         self.move_list = self.gen_attack_space(self.prev_col_idx, self.prev_row_idx) # save initial attack_pos_list which is actually avail move list wrt curr pos
         for colrow in self.move_list: # check attack space for each move pos
             self.move_attack_list.append([colrow, self.gen_attack_space(colrow[0], colrow[1])])

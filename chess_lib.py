@@ -46,6 +46,12 @@ class Piece: # base class for all chess pieces
                     elif self.chess_array[x][curr_col_idx] in ['R', 'N', 'B', 'Q', 'K', 'P']:
                         attack_pos_list.remove([col, row])
                         break
+                    elif self.chess_array[x][curr_col_idx] in ['r', 'n', 'b', 'q', 'k', 'p']:
+                        if x == row:
+                            break
+                        else:
+                            attack_pos_list.remove([col, row])
+                            break
             elif sgnr == 0: # only R/L motion
                 for x in range(curr_col_idx, col + sgnc, sgnc): # check along horizontal path
                     if x == curr_col_idx:
@@ -53,6 +59,12 @@ class Piece: # base class for all chess pieces
                     elif self.chess_array[curr_row_idx][x] in ['R', 'N', 'B', 'Q', 'K', 'P']:
                         attack_pos_list.remove([col, row])
                         break
+                    elif self.chess_array[curr_row_idx][x] in ['r', 'n', 'b', 'q', 'k', 'p']:
+                        if x == col:
+                            break
+                        else:
+                            attack_pos_list.remove([col, row])
+                            break
             else: # both R/L and D/U motion
                 for x, y in zip(range(curr_col_idx, col + sgnc, sgnc), range(curr_row_idx, row + sgnr, sgnr)): # check along diag path
                     #print (f"x={x} y={y}")
@@ -61,9 +73,16 @@ class Piece: # base class for all chess pieces
                     elif self.chess_array[y][x] in ['R', 'N', 'B', 'Q', 'K', 'P']:
                         attack_pos_list.remove([col, row])
                         break
+                    elif self.chess_array[y][x] in ['r', 'n', 'b', 'q', 'k', 'p']:
+                        if x == row and y == col:
+                            break
+                        else:
+                            attack_pos_list.remove([col, row])
+                            break
         return attack_pos_list
 
     def gen_move_attack_list(self): # base method to create the attack spaces for each avail pos the piece can move to 
+        self.move_list = [] # save initial attack_pos_list which is actually avail move list wrt curr pos
         self.move_attack_list = [] # the attack spaces for each avail pos the piece can move to
         self.move_list = self.gen_attack_space(self.prev_col_idx, self.prev_row_idx) # save initial attack_pos_list which is actually avail move list wrt curr pos
         for colrow in self.move_list: # check attack space for each move pos

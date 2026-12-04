@@ -3,6 +3,8 @@ import sys
 import random
 import chess_lib
 
+random.seed(22)
+
 # 2D Python Input Array (8x8)
 # Lowercase = Black, Uppercase = White, '.' = Empty
 # chess_array[row_idx][col_idx] = symbol
@@ -50,9 +52,8 @@ while running:
     chess_lib.draw_board(chess_array)
     pygame.display.flip() #Board is (re)drawn here
 
-    rook_obj.gen_move_attack_list() # create availabe move pos for each piece wrt current pos
-
     chess_array[rook_obj.prev_row_idx][rook_obj.prev_col_idx] = '.' # move pieces on chess board
+    rook_obj.gen_move_attack_list() # create availabe move pos for each piece wrt current pos
 
     target_move_list = []
     for coor, space in rook_obj.move_attack_list:
@@ -66,9 +67,8 @@ while running:
     chess_lib.draw_board(chess_array)
     pygame.display.flip() #Board is (re)drawn here
 
-    bishop_obj.gen_move_attack_list() # create availabe move pos for each piece wrt current pos
-
     chess_array[bishop_obj.prev_row_idx][bishop_obj.prev_col_idx] = '.' # move pieces on chess board
+    bishop_obj.gen_move_attack_list() # create availabe move pos for each piece wrt current pos
 
     bishop_obj.prev_col_idx, bishop_obj.prev_row_idx = random.choice(bishop_obj.move_list)
 

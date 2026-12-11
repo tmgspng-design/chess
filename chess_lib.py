@@ -8,7 +8,7 @@ class Piece: # base class for all chess pieces
         self.prev_row_idx = prev_row_idx  # Previous ROW position - 0 to 7 from top to bottom
         self.active = True # TRUE if piece in play ; FALSE if piece is taken
         self.chess_array = chess_array # pointer to chess board
-        self.move_list = [] # save initial attack_pos_list which is actually avail move list wrt curr pos
+        self.move_list = [] # initial attack_pos_list which is actually avail move list wrt previous pos
         self.move_attack_list = [] # the attack spaces for each avail pos the piece can move to
 
     def set_active(self, active): # True if piece has not been taken; False if piece has been taken
@@ -17,7 +17,7 @@ class Piece: # base class for all chess pieces
     def is_active(self): # True if piece has not been taken; False if piece has been taken
         return self.active
 
-    def gen_attack_space(self, attack_pos_list_all, curr_col_idx, curr_row_idx): # base method to create available move/attack positions list
+    def gen_attack_space(self, attack_pos_list_all, curr_col_idx, curr_row_idx, local_chess_array): # base method to create available move/attack positions list
         attack_pos_list_bound = []
         attack_pos_list = [] # all available move positions wrt current position and obstacles
         for col, row in attack_pos_list_all:
@@ -43,10 +43,10 @@ class Piece: # base class for all chess pieces
                 for x in range(curr_row_idx, row + sgnr, sgnr): # check along vertical path
                     if x == curr_row_idx:
                         continue
-                    elif self.chess_array[x][curr_col_idx] in ['R', 'N', 'B', 'Q', 'K', 'P']:
+                    elif local_chess_array[x][curr_col_idx] in ['R', 'N', 'B', 'Q', 'K', 'P']:
                         attack_pos_list.remove([col, row])
                         break
-                    elif self.chess_array[x][curr_col_idx] in ['r', 'n', 'b', 'q', 'k', 'p']:
+                    elif local_chess_array[x][curr_col_idx] in ['r', 'n', 'b', 'q', 'k', 'p']:
                         if x == row:
                             break
                         else:
@@ -56,10 +56,10 @@ class Piece: # base class for all chess pieces
                 for x in range(curr_col_idx, col + sgnc, sgnc): # check along horizontal path
                     if x == curr_col_idx:
                         continue
-                    elif self.chess_array[curr_row_idx][x] in ['R', 'N', 'B', 'Q', 'K', 'P']:
+                    elif local_chess_array[curr_row_idx][x] in ['R', 'N', 'B', 'Q', 'K', 'P']:
                         attack_pos_list.remove([col, row])
                         break
-                    elif self.chess_array[curr_row_idx][x] in ['r', 'n', 'b', 'q', 'k', 'p']:
+                    elif local_chess_array[curr_row_idx][x] in ['r', 'n', 'b', 'q', 'k', 'p']:
                         if x == col:
                             break
                         else:
@@ -70,10 +70,10 @@ class Piece: # base class for all chess pieces
                     #print (f"x={x} y={y}")
                     if (x, y) == (curr_col_idx , curr_row_idx ):
                         continue
-                    elif self.chess_array[y][x] in ['R', 'N', 'B', 'Q', 'K', 'P']:
+                    elif local_chess_array[y][x] in ['R', 'N', 'B', 'Q', 'K', 'P']:
                         attack_pos_list.remove([col, row])
                         break
-                    elif self.chess_array[y][x] in ['r', 'n', 'b', 'q', 'k', 'p']:
+                    elif local_chess_array[y][x] in ['r', 'n', 'b', 'q', 'k', 'p']:
                         if x == row and y == col:
                             break
                         else:
@@ -82,29 +82,31 @@ class Piece: # base class for all chess pieces
         return attack_pos_list
 
     def gen_move_attack_list(self): # base method to create the attack spaces for each avail pos the piece can move to 
-        self.move_list = [] # save initial attack_pos_list which is actually avail move list wrt curr pos
+        self.move_list = [] # reset initial attack_pos_list each time we regenerate the attack list(s) for this piece
         self.move_attack_list = [] # the attack spaces for each avail pos the piece can move to
-        self.move_list = self.gen_attack_space(self.prev_col_idx, self.prev_row_idx) # save initial attack_pos_list which is actually avail move list wrt curr pos
-        for colrow in self.move_list: # check attack space for each move pos
-            self.move_attack_list.append([colrow, self.gen_attack_space(colrow[0], colrow[1])])
+        local_chess_array = self.chess_array.copy()
+        local_chess_array[self.prev_row_idx][self.prev_col_idx] = '.' # move pieces on chess board
+        self.move_list = self.gen_attack_space(self.prev_col_idx, self.prev_row_idx, local_chess_array) # save initial attack_pos_list
+        for colrow in self.move_list: # now iteratively generate the attack pos list for each space in the initial attack pos list 
+            self.move_attack_list.append([colrow, self.gen_attack_space(colrow[0], colrow[1], local_chess_array)])
 
 # override base method with piece specific move details in extended classes
 class Bishop(Piece):
-    def gen_attack_space(self, curr_col_idx, curr_row_idx):
+    def gen_attack_space(self, curr_col_idx, curr_row_idx, local_chess_array):
         attack_pos_list_all = []
         for delta_col_idx in [-7,-6,-5,-4,-3,-2,-1,1,2,3,4,5,6,7]:
             for delta_row_idx in [-1 * delta_col_idx, delta_col_idx]:
                 attack_pos_list_all.append([curr_col_idx + delta_col_idx, curr_row_idx + delta_row_idx])
-        return super().gen_attack_space(attack_pos_list_all, curr_col_idx, curr_row_idx)
+        return super().gen_attack_space(attack_pos_list_all, curr_col_idx, curr_row_idx, local_chess_array)
 
 class Rook(Piece):
-    def gen_attack_space(self, curr_col_idx, curr_row_idx):
+    def gen_attack_space(self, curr_col_idx, curr_row_idx, local_chess_array):
         attack_pos_list_all = []
         for delta_col_idx in [-7,-6,-5,-4,-3,-2,-1,1,2,3,4,5,6,7]:
             attack_pos_list_all.append([curr_col_idx + delta_col_idx, curr_row_idx])
         for delta_row_idx in [-7,-6,-5,-4,-3,-2,-1,1,2,3,4,5,6,7]:
             attack_pos_list_all.append([curr_col_idx, curr_row_idx + delta_row_idx])
-        return super().gen_attack_space(attack_pos_list_all, curr_col_idx, curr_row_idx)
+        return super().gen_attack_space(attack_pos_list_all, curr_col_idx, curr_row_idx, local_chess_array)
 
 # function to translate python array to graphical chess board
 def draw_board(board_array):

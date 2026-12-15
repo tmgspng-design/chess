@@ -20,33 +20,25 @@ class Piece: # base class for all chess pieces
     def gen_attack_space(self, attack_pos_list_all, curr_col_idx, curr_row_idx, local_chess_array): # base method to create available move/attack positions list
         attack_pos_list_bound = []
         attack_pos_list = [] # all available move positions wrt current position and obstacles
+        sym_list_ally = ['R', 'N', 'B', 'Q', 'K', 'P'] if self.symbol.isupper() else ['r', 'n', 'b', 'q', 'k', 'p']
+        sym_list_foe = ['r', 'n', 'b', 'q', 'k', 'p'] if self.symbol.isupper() else ['R', 'N', 'B', 'Q', 'K', 'P']
         for col, row in attack_pos_list_all:
             if 0 <= col <= 7 and 0 <= row <= 7:
                 attack_pos_list_bound.append([col, row])
                 attack_pos_list.append([col, row])
         for col, row in attack_pos_list_bound: # go thru & remove pos from list if obstacles along its path
-            #print (f"col={col} row={row}")
-            if curr_col_idx < col:
-                sgnc = 1 # move RIGHT
-            elif curr_col_idx > col:
-                sgnc = -1 # move LEFT
-            else:
-                sgnc = 0 # no R/L motion
-            if curr_row_idx < row:
-                sgnr = 1 # move DOWN
-            elif curr_row_idx > row:
-                sgnr = -1 # move UP
-            else:
-                sgnr = 0 # no D/U motion
-            #print (f"col={col} row={row} sgnc={sgnc} sgnr={sgnr}")
+            # move RIGHT                     move LEFT                     no R/L motion 
+            sgnc = 1 if curr_col_idx < col else (-1 if curr_col_idx > col else 0)
+            # move DOWN                      move UP                       no D/U motion
+            sgnr = 1 if curr_row_idx < row else (-1 if curr_row_idx > row else 0)
             if sgnc == 0: # only D/U motion
                 for x in range(curr_row_idx, row + sgnr, sgnr): # check along vertical path
                     if x == curr_row_idx:
                         continue
-                    elif local_chess_array[x][curr_col_idx] in ['R', 'N', 'B', 'Q', 'K', 'P']:
+                    elif local_chess_array[x][curr_col_idx] in sym_list_ally:
                         attack_pos_list.remove([col, row])
                         break
-                    elif local_chess_array[x][curr_col_idx] in ['r', 'n', 'b', 'q', 'k', 'p']:
+                    elif local_chess_array[x][curr_col_idx] in sym_list_foe:
                         if x == row:
                             break
                         else:
@@ -56,10 +48,10 @@ class Piece: # base class for all chess pieces
                 for x in range(curr_col_idx, col + sgnc, sgnc): # check along horizontal path
                     if x == curr_col_idx:
                         continue
-                    elif local_chess_array[curr_row_idx][x] in ['R', 'N', 'B', 'Q', 'K', 'P']:
+                    elif local_chess_array[curr_row_idx][x] in sym_list_ally:
                         attack_pos_list.remove([col, row])
                         break
-                    elif local_chess_array[curr_row_idx][x] in ['r', 'n', 'b', 'q', 'k', 'p']:
+                    elif local_chess_array[curr_row_idx][x] in sym_list_foe:
                         if x == col:
                             break
                         else:
@@ -70,10 +62,10 @@ class Piece: # base class for all chess pieces
                     #print (f"x={x} y={y}")
                     if (x, y) == (curr_col_idx , curr_row_idx ):
                         continue
-                    elif local_chess_array[y][x] in ['R', 'N', 'B', 'Q', 'K', 'P']:
+                    elif local_chess_array[y][x] in sym_list_ally:
                         attack_pos_list.remove([col, row])
                         break
-                    elif local_chess_array[y][x] in ['r', 'n', 'b', 'q', 'k', 'p']:
+                    elif local_chess_array[y][x] in sym_list_foe:
                         if x == row and y == col:
                             break
                         else:
